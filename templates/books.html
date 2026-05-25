@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Knjige | FONoteka{% endblock %}
+
+{% block content %}
+<header class="border-b border-line pb-6">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.24em] text-terracotta">Upravljanje katalogom knjiga</p>
+            <h1 class="display-serif mt-3 text-5xl leading-none text-ink sm:text-6xl">Dodaj knjigu</h1>
+            <p class="mt-4 max-w-2xl text-base leading-7 text-ink/85">
+                Unos novih naslova u katalog biblioteke.
+            </p>
+        </div>
+    </div>
+    <nav class="mt-6 flex flex-wrap gap-3 text-sm uppercase tracking-[0.18em] text-terracotta">
+        <a href="/" class="border border-line px-4 py-2 text-ink">Pregled</a>
+        <a href="/users" class="border border-line px-4 py-2 text-ink">Korisnici</a>
+        <a href="/books" class="border border-terracotta px-4 py-2">Knjige</a>
+        <a href="/loans" class="border border-line px-4 py-2 text-ink">Zaduženja</a>
+    </nav>
+</header>
+
+<main class="mt-8 max-w-2xl">
+    <section class="border border-line p-4 sm:p-5">
+        <h2 class="display-serif text-2xl text-ink">Novi naslov</h2>
+        <form
+            class="mt-5 space-y-4"
+            data-api="/api/books/add"
+            data-method="POST"
+            data-reload="/"
+            data-message-target="#books-message"
+            onsubmit="submitApiForm(event)"
+        >
+            <div>
+                <label class="field-label block text-ink/80" for="title">Naslov</label>
+                <input id="title" name="title" type="text" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+            </div>
+            <div>
+                <label class="field-label block text-ink/80" for="copies">Broj primeraka</label>
+                <input id="copies" name="copies" type="number" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+            </div>
+            <button type="submit" class="border border-terracotta px-4 py-2 text-sm uppercase tracking-[0.18em] text-terracotta transition hover:bg-terracotta hover:text-paper">
+                Dodaj u katalog
+            </button>
+        </form>
+        <p id="books-message" class="mt-4 text-sm text-terracotta"></p>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FONoteka{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: "#efe2c7",
+                        ink: "#4b3527",
+                        terracotta: "#a34f36",
+                        clay: "#c7865b",
+                        line: "#aa8e73"
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            color-scheme: light;
+        }
+
+        body {
+            background-color: #efe2c7;
+            color: #4b3527;
+            font-family: Georgia, "Times New Roman", serif;
+            letter-spacing: 0;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.16;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23856143' fill-opacity='0.18'%3E%3Ccircle cx='12' cy='22' r='1'/%3E%3Ccircle cx='56' cy='41' r='1.2'/%3E%3Ccircle cx='93' cy='18' r='1'/%3E%3Ccircle cx='110' cy='76' r='1.1'/%3E%3Ccircle cx='40' cy='101' r='1'/%3E%3Ccircle cx='82' cy='119' r='1.4'/%3E%3Ccircle cx='17' cy='130' r='1'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .display-serif {
+            font-family: Baskerville, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+        }
+
+        .field-label {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .paper-rule {
+            border-top: 1px solid #aa8e73;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        {% block content %}{% endblock %}
+    </div>
+    <script>
+        async function submitApiForm(event) {
+            event.preventDefault();
+
+            const form = event.currentTarget;
+            const endpoint = form.dataset.api;
+            const method = (form.dataset.method || "POST").toUpperCase();
+            const reloadTarget = form.dataset.reload || "";
+            const resultTarget = form.dataset.resultTarget || "";
+            const messageTarget = form.dataset.messageTarget || "";
+
+            const params = new URLSearchParams(new FormData(form));
+            const url = method === "GET" ? `${endpoint}?${params.toString()}` : `${endpoint}?${params.toString()}`;
+
+            try {
+                const response = await fetch(url, { method });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Doslo je do greske.");
+                }
+
+                if (messageTarget) {
+                    const node = document.querySelector(messageTarget);
+                    if (node) {
+                        node.textContent = data.message || "Akcija je uspesno izvrsena.";
+                    }
+                }
+
+                if (resultTarget) {
+                    const node = document.querySelector(resultTarget);
+                    if (node && Object.prototype.hasOwnProperty.call(data, "fine")) {
+                        node.textContent = `${Number(data.fine).toFixed(2)} RSD`;
+                    }
+                }
+
+                if (reloadTarget) {
+                    window.location.href = reloadTarget;
+                    return;
+                }
+            } catch (error) {
+                if (messageTarget) {
+                    const node = document.querySelector(messageTarget);
+                    if (node) {
+                        node.textContent = error.message;
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

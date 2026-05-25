@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}FONoteka{% endblock %}
+
+{% block content %}
+<header class="border-b border-line pb-6">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.24em] text-terracotta">Sistem za upravljenje bibliotekom</p>
+            <h1 class="display-serif mt-3 text-5xl leading-none text-ink sm:text-6xl">FONoteka</h1>
+            <p class="mt-4 max-w-2xl text-base leading-7 text-ink/85">
+                Dobrodošli u FONoteku, biblioteku sa najvećim izborom klasične srpske književnosti.
+            </p>
+        </div>
+        <div class="border border-line px-4 py-3 text-sm leading-6">
+            <p class="display-serif text-lg text-ink">Dnevna kazna</p>
+            <p class="mt-1 text-terracotta">{{ "%d"|format(daily_fine) }} RSD po danu kašnjenja</p>
+        </div>
+    </div>
+    <nav class="mt-6 flex flex-wrap gap-3 text-sm uppercase tracking-[0.18em] text-terracotta">
+        <a href="/" class="border border-terracotta px-4 py-2">Pregled</a>
+        <a href="/users" class="border border-line px-4 py-2 text-ink">Korisnici</a>
+        <a href="/books" class="border border-line px-4 py-2 text-ink">Knjige</a>
+        <a href="/loans" class="border border-line px-4 py-2 text-ink">Zaduženja</a>
+    </nav>
+</header>
+
+<main class="mt-8 space-y-8">
+    <section class="border border-line">
+        <div class="border-b border-line px-4 py-3 sm:px-5">
+            <h2 class="display-serif text-2xl text-ink">Korisnici</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-line text-left uppercase tracking-[0.16em] text-ink/75">
+                        <th class="px-4 py-3 font-normal">ID korisnika</th>
+                        <th class="px-4 py-3 font-normal">Ime i prezime</th>
+                        <th class="px-4 py-3 font-normal">Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr class="border-b border-line/70 align-top last:border-b-0">
+                        <td class="px-4 py-3 font-semibold text-terracotta">{{ user.user_id }}</td>
+                        <td class="px-4 py-3 display-serif text-base">{{ user.full_name }}</td>
+                        <td class="px-4 py-3">{{ user.email }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="border border-line">
+        <div class="border-b border-line px-4 py-3 sm:px-5">
+            <h2 class="display-serif text-2xl text-ink">Katalog</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-line text-left uppercase tracking-[0.16em] text-ink/75">
+                        <th class="px-4 py-3 font-normal">ID knjige</th>
+                        <th class="px-4 py-3 font-normal">Naslov</th>
+                        <th class="px-4 py-3 font-normal">Ukupno primeraka</th>
+                        <th class="px-4 py-3 font-normal">Zaduženi primerci</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr class="border-b border-line/70 align-top last:border-b-0">
+                        <td class="px-4 py-3 font-semibold text-terracotta">{{ book.book_id }}</td>
+                        <td class="px-4 py-3 display-serif text-base">{{ book.title }}</td>
+                        <td class="px-4 py-3">{{ book.total_copies }}</td>
+                        <td class="px-4 py-3">{{ book.borrowed_copies }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="border border-line">
+        <div class="border-b border-line px-4 py-3 sm:px-5">
+            <h2 class="display-serif text-2xl text-ink">Evidencija zaduženja</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-line text-left uppercase tracking-[0.16em] text-ink/75">
+                        <th class="px-4 py-3 font-normal">ID zaduženja</th>
+                        <th class="px-4 py-3 font-normal">Korisnik</th>
+                        <th class="px-4 py-3 font-normal">Knjiga</th>
+                        <th class="px-4 py-3 font-normal">Datum zaduženja</th>
+                        <th class="px-4 py-3 font-normal">Rok vraćanja</th>
+                        <th class="px-4 py-3 font-normal">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in loans %}
+                    <tr class="border-b border-line/70 align-top last:border-b-0">
+                        <td class="px-4 py-3 font-semibold text-terracotta">{{ loan.loan_id }}</td>
+                        <td class="px-4 py-3">{{ loan.user_name }} ({{ loan.user_id }})</td>
+                        <td class="px-4 py-3 font-semibold text-terracotta">{{ loan.book_title }} ({{ loan.book_id }})</td>
+                        <td class="px-4 py-3">{{ loan.loan_date }}</td>
+                        <td class="px-4 py-3">{{ loan.due_date }}</td>
+                        <td class="px-4 py-3">
+                            {% if loan.returned %}
+                            Vraćena
+                            {% else %}
+                            Zadužena
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Zaduženja | FONoteka{% endblock %}
+
+{% block content %}
+<header class="border-b border-line pb-6">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.24em] text-terracotta">Upravljanje zaduženjima</p>
+            <h1 class="display-serif mt-3 text-5xl leading-none text-ink sm:text-6xl">Zaduženja i kazne</h1>
+            <p class="mt-4 max-w-2xl text-base leading-7 text-ink/85">
+                Zaduživanje i razduživanje knjiga, obračun kazne za kašnjenje.
+            </p>
+        </div>
+        <div class="border border-line px-4 py-3 text-sm leading-6">
+            <p class="display-serif text-lg text-ink">Dnevna kazna</p>
+            <p class="mt-1 text-terracotta">{{ "%d"|format(daily_fine) }} RSD po danu kasnjenja</p>
+        </div>
+    </div>
+    <nav class="mt-6 flex flex-wrap gap-3 text-sm uppercase tracking-[0.18em] text-terracotta">
+        <a href="/" class="border border-line px-4 py-2 text-ink">Pregled</a>
+        <a href="/users" class="border border-line px-4 py-2 text-ink">Korisnici</a>
+        <a href="/books" class="border border-line px-4 py-2 text-ink">Knjige</a>
+        <a href="/loans" class="border border-terracotta px-4 py-2">Zaduženja</a>
+    </nav>
+</header>
+
+<main class="mt-8 grid gap-8 xl:grid-cols-3">
+    <section class="border border-line p-4 sm:p-5">
+        <h2 class="display-serif text-2xl text-ink">Zaduži knjigu</h2>
+        <form
+            class="mt-5 space-y-4"
+            data-api="/api/borrow"
+            data-method="POST"
+            data-reload="/"
+            data-message-target="#loans-message"
+            onsubmit="submitApiForm(event)"
+        >
+            <div>
+                <label class="field-label block text-ink/80" for="borrow_user_id">Korisnik</label>
+                <select id="borrow_user_id" name="user_id" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+                    {% for user in users %}
+                    <option value="{{ user.user_id }}">{{ user.full_name }} ({{ user.user_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="field-label block text-ink/80" for="borrow_book_id">Knjiga</label>
+                <select id="borrow_book_id" name="book_id" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+                    {% for book in books %}
+                    <option value="{{ book.book_id }}">{{ book.title }} ({{ book.book_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="field-label block text-ink/80" for="loan_date">Datum zaduženja</label>
+                <input id="loan_date" name="loan_date" type="date" value="{{ today }}" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+            </div>
+            <div>
+                <label class="field-label block text-ink/80" for="due_date">Rok vraćanja</label>
+                <input id="due_date" name="due_date" type="date" value="{{ today }}" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+            </div>
+            <button type="submit" class="border border-terracotta px-4 py-2 text-sm uppercase tracking-[0.18em] text-terracotta transition hover:bg-terracotta hover:text-paper">
+                Evidentiraj zaduženje
+            </button>
+        </form>
+    </section>
+
+    <section class="border border-line p-4 sm:p-5">
+        <h2 class="display-serif text-2xl text-ink">Razduži knjigu</h2>
+        <form
+            class="mt-5 space-y-4"
+            data-api="/api/return"
+            data-method="POST"
+            data-reload="/"
+            data-message-target="#loans-message"
+            onsubmit="submitApiForm(event)"
+        >
+            <div>
+                <label class="field-label block text-ink/80" for="return_user_id">Korisnik</label>
+                <select id="return_user_id" name="user_id" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+                    {% for user in users %}
+                    <option value="{{ user.user_id }}">{{ user.full_name }} ({{ user.user_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="field-label block text-ink/80" for="return_book_id">Knjiga</label>
+                <select id="return_book_id" name="book_id" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+                    {% for book in books %}
+                    <option value="{{ book.book_id }}">{{ book.title }} ({{ book.book_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="border border-terracotta px-4 py-2 text-sm uppercase tracking-[0.18em] text-terracotta transition hover:bg-terracotta hover:text-paper">
+                Evidentiraj razduženje
+            </button>
+        </form>
+    </section>
+
+    <section class="border border-line p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-4">
+            <h2 class="display-serif text-2xl text-ink">Obračun kazne</h2>
+            {% if fine is not none %}
+            <div class="border border-clay px-3 py-2 text-right">
+                <p class="text-xs uppercase tracking-[0.18em] text-ink/70">Rezultat</p>
+                <p class="display-serif text-2xl text-terracotta">{{ "%d"|format(fine) }} RSD</p>
+            </div>
+            {% endif %}
+        </div>
+        <form
+            class="mt-5 space-y-4"
+            data-api="/api/fine"
+            data-method="GET"
+            data-result-target="#fine-result"
+            data-message-target="#loans-message"
+            onsubmit="submitApiForm(event)"
+        >
+            <div>
+                <label class="field-label block text-ink/80" for="fine_user_id">Korisnik</label>
+                <select id="fine_user_id" name="user_id" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+                    {% for user in users %}
+                    <option value="{{ user.user_id }}">{{ user.full_name }} ({{ user.user_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="field-label block text-ink/80" for="fine_book_id">Knjiga</label>
+                <select id="fine_book_id" name="book_id" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+                    {% for book in books %}
+                    <option value="{{ book.book_id }}">{{ book.title }} ({{ book.book_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="field-label block text-ink/80" for="return_date">Datum vraćanja</label>
+                <input id="return_date" name="return_date" type="date" value="{{ today }}" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+            </div>
+            <button type="submit" class="border border-terracotta px-4 py-2 text-sm uppercase tracking-[0.18em] text-terracotta transition hover:bg-terracotta hover:text-paper">
+                Izračunaj
+            </button>
+        </form>
+        <p id="loans-message" class="mt-4 text-sm text-terracotta"></p>
+        <p id="fine-result" class="mt-4 display-serif text-2xl text-terracotta"></p>
+    </section>
+</main>
+{% endblock %}

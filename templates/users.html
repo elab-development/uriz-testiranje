@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Korisnici | FONoteka{% endblock %}
+
+{% block content %}
+<header class="border-b border-line pb-6">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+            <p class="text-xs uppercase tracking-[0.24em] text-terracotta">Upravljanje korisnicima</p>
+            <h1 class="display-serif mt-3 text-5xl leading-none text-ink sm:text-6xl">Dodaj korisnika</h1>
+            <p class="mt-4 max-w-2xl text-base leading-7 text-ink/85">
+                Unos novog korisnika u sistem.
+            </p>
+        </div>
+    </div>
+    <nav class="mt-6 flex flex-wrap gap-3 text-sm uppercase tracking-[0.18em] text-terracotta">
+        <a href="/" class="border border-line px-4 py-2 text-ink">Pregled</a>
+        <a href="/users" class="border border-terracotta px-4 py-2">Korisnici</a>
+        <a href="/books" class="border border-line px-4 py-2 text-ink">Knjige</a>
+        <a href="/loans" class="border border-line px-4 py-2 text-ink">Zaduženja</a>
+    </nav>
+</header>
+
+<main class="mt-8 max-w-2xl">
+    <section class="border border-line p-4 sm:p-5">
+        <h2 class="display-serif text-2xl text-ink">Novi korisnik</h2>
+        <form
+            class="mt-5 space-y-4"
+            data-api="/api/users/add"
+            data-method="POST"
+            data-reload="/"
+            data-message-target="#users-message"
+            onsubmit="submitApiForm(event)"
+        >
+            <div>
+                <label class="field-label block text-ink/80" for="full_name">Ime i prezime</label>
+                <input id="full_name" name="full_name" type="text" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+            </div>
+            <div>
+                <label class="field-label block text-ink/80" for="email">Email</label>
+                <input id="email" name="email" type="email" class="mt-2 w-full border border-line bg-transparent px-3 py-2 outline-none focus:border-terracotta">
+            </div>
+            <button type="submit" class="border border-terracotta px-4 py-2 text-sm uppercase tracking-[0.18em] text-terracotta transition hover:bg-terracotta hover:text-paper">
+                Dodaj korisnika
+            </button>
+        </form>
+        <p id="users-message" class="mt-4 text-sm text-terracotta"></p>
+    </section>
+</main>
+{% endblock %}
